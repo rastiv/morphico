@@ -1,6 +1,6 @@
 // Layer 2: a line of characters (clock, counter, date) in narrow cells; changed digits morph.
 // Every character reuses the 24×24 icon drawing; only the viewBox is narrowed to its cell.
-import { createMorphingPath, hasState } from './morph.ts';
+import { createMorphingPath, EMPTY_STATE, hasState } from './morph.ts';
 import type { MorphingPath, MorphOptions, MorphResult } from './morph.ts';
 import { checkedIconSet, checkedInit } from './roundness.ts';
 import { createIconSvg, createStrokedElement } from './svg.ts';
@@ -34,9 +34,10 @@ export interface TextChangeOptions extends MorphOptions {
 export interface Text {
   /**
    * Morphs to `value`. Unsupported characters are removed first. If the length and every cell's width stay the same,
-   * the changed characters morph; otherwise the line is rebuilt without animation. Cells: digits, space and `-` are
-   * one width, `:` `.` `,` half of it, `/` 0.7 of it — so `5` ↔ `-` or `.` ↔ `,` morph, `5` ↔ `:` rebuilds.
-   * Pad with spaces (e.g. `String(count).padStart(3, ' ')`) to keep counters morphing.
+   * the changed characters morph; otherwise the line is rebuilt without animation. Cells: digits, symbols, `-` and
+   * spaces at the start or end are one width; `:` `.` `,` half of it; `/` 0.7 of it; a space between characters
+   * (`'1 000'`) takes half a digit's room with the gaps — so `5` ↔ `-` or `.` ↔ `,` morph, `5` ↔ `:` rebuilds. Pad with spaces (e.g.
+   * `String(count).padStart(3, ' ')`) to keep counters morphing.
    */
   to(value: string, options?: TextChangeOptions): Promise<MorphResult>;
   /** Stops all morphs and removes the line from the page. */
@@ -73,15 +74,23 @@ export const text = (element: Element, init: string, options: TextOptions): Text
   let cells: Cell[] = [];
   let value = '';
 
-  const widthOf = (character: string) => {
-    if (character === '/') return digitCellWidth * 0.7;
-    return ':.,'.includes(character) ? digitCellWidth / 2 : digitCellWidth;
+  // a space between characters takes half a digit's room: its cell plus one gap = half of a digit cell plus one gap
+  const separatingSpaceWidth = Math.max(0, (digitCellWidth - cellSpacing) / 2);
+  /** Cell widths of a line: a space pads (a digit's width) at the start or end, and separates (half the room) between characters. */
+  const widthsOf = (characters: string[]): number[] => {
+    const joined = characters.join(''); // every supported character is one UTF-16 unit
+    const contentStart = joined.length - joined.trimStart().length;
+    const contentEnd = joined.trimEnd().length;
+    return characters.map((character, index) => {
+      if (character === '/') return digitCellWidth * 0.7;
+      if (character === EMPTY_STATE) return index >= contentStart && index < contentEnd ? separatingSpaceWidth : digitCellWidth;
+      return ':.,'.includes(character) ? digitCellWidth / 2 : digitCellWidth;
+    });
   };
   /** CSS length: `units` grid units at the line's size. */
   const scaled = (units: number) => `calc(${size} * ${formatNumber(units / CELL_HEIGHT)})`;
 
-  const createCell = (character: string, index: number): Cell => {
-    const width = widthOf(character);
+  const createCell = (character: string, index: number, width: number): Cell => {
     const svg = createIconSvg(iconSet, `${formatNumber(12 - width / 2)} ${CELL_TOP} ${formatNumber(width)} ${CELL_HEIGHT}`, style);
     svg.setAttribute('aria-hidden', 'true');
     Object.assign(svg.style, {
@@ -97,7 +106,8 @@ export const text = (element: Element, init: string, options: TextOptions): Text
 
   const rebuild = (characters: string[]): void => {
     for (const cell of cells) cell.morphingPath.stop();
-    cells = characters.map(createCell);
+    const widths = widthsOf(characters);
+    cells = characters.map((character, index) => createCell(character, index, widths[index]));
     line.replaceChildren(...cells.map((cell) => cell.svg));
   };
 
@@ -105,8 +115,8 @@ export const text = (element: Element, init: string, options: TextOptions): Text
     value = [...nextValue.replace(UNSUPPORTED_CHARACTERS, '')].filter((character) => hasState(iconSet, character)).join('');
     line.setAttribute('aria-label', value.trim());
     const characters = [...value];
-    const sameLayout = characters.length === cells.length
-      && characters.every((character, index) => widthOf(character) === cells[index].width);
+    const widths = widthsOf(characters);
+    const sameLayout = characters.length === cells.length && widths.every((width, index) => width === cells[index].width);
     let change: Promise<MorphResult>;
     if (sameLayout) {
       const morphs = cells.map((cell, index) =>

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Versions follow [Semant
 patch = nicer transitions and fixes, minor = new icon sets or options (and small corrections to a drawing, named
 here), major = API changes or an icon redrawn into a clearly different look.
 
+## Unreleased
+
+- `text()`: a space between characters takes half the room of a digit (`123 34.99`, `1 000`); spaces at the start or end
+  still pad by a whole digit, so counters padded with `padStart` keep morphing.
+- `countdown()`: new format `'ss'` — seconds only, e.g. the 30-second window of a two-factor code (TOTP). Only when
+  chosen; `'auto'` picks as before.
+
 ## 1.5.0
 
 - `face()`: new `react(reaction)` — a short movement of the whole face on top of the expression: `'nod'` (yes,

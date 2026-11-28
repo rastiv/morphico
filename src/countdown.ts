@@ -1,5 +1,5 @@
 // Layer 2b: a countdown — to a moment (a Date or a date string) or for a number of seconds — shown with text(), so
-// every changed digit morphs. The format (mm:ss, hh:mm:ss or days:hh:mm:ss) is chosen once from the time left at the
+// every changed digit morphs. The format (mm:ss, hh:mm:ss or days:hh:mm:ss; ss only when asked) is chosen once from the time left at the
 // start, so the line never changes width while it counts. Ticks follow the clock (a throttled background tab catches
 // up on its next tick).
 import { text } from './text.ts';
@@ -9,8 +9,9 @@ import type { TextOptions } from './text.ts';
  * many seconds from now. */
 export type CountdownTarget = Date | string | number;
 /** How the time left is shown: `'auto'` (default) picks `'d:hh:mm:ss'` from a day left, `'hh:mm:ss'` from an hour,
- * else `'mm:ss'`. The largest part is not capped (`'mm:ss'` shows 90 minutes as 90:00). */
-export type CountdownFormat = 'auto' | 'mm:ss' | 'hh:mm:ss' | 'd:hh:mm:ss';
+ * else `'mm:ss'`; `'ss'` (seconds only, e.g. a 30-second code window) only when you choose it. The largest part is
+ * not capped (`'mm:ss'` shows 90 minutes as 90:00, `'ss'` 90 seconds as 90). */
+export type CountdownFormat = 'auto' | 'ss' | 'mm:ss' | 'hh:mm:ss' | 'd:hh:mm:ss';
 
 export interface CountdownOptions extends TextOptions {
   format?: CountdownFormat;
@@ -61,6 +62,7 @@ const twoDigits = (value: number): string => String(value).padStart(2, '0');
 /** The time left as text; days are padded to `dayDigits` so the line keeps its width while they count down. */
 const formatted = (seconds: number, format: Exclude<CountdownFormat, 'auto'>, dayDigits: number): string => {
   const minutesAndSeconds = (totalMinutes: number) => `${twoDigits(totalMinutes)}:${twoDigits(seconds % SECONDS_PER_MINUTE)}`;
+  if (format === 'ss') return twoDigits(seconds);
   if (format === 'mm:ss') return minutesAndSeconds(Math.floor(seconds / SECONDS_PER_MINUTE));
   const minutes = Math.floor(seconds / SECONDS_PER_MINUTE) % SECONDS_PER_MINUTE;
   if (format === 'hh:mm:ss') return `${twoDigits(Math.floor(seconds / SECONDS_PER_HOUR))}:${minutesAndSeconds(minutes)}`;

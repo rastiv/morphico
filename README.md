@@ -170,8 +170,9 @@ price.to('€39.99');        // a promotion: 4 → 3 morphs, the rest stays
 
 - Supported characters: digits `0`–`9`, space, `-` `:` `.` `,` `/`, and `+` `%` `$` `€` `£` (prices and discounts:
   `€39.99`, `-20%`) — all of them morph. **Any other character is removed** (with the regex `/[^0-9 :.,\/+%$€£-]/g`): `'12:09 AM'` shows `12:09 `.
-- Cells: digits, space, `-` and the symbols have one width, `:` `.` `,` half of it, `/` 0.7 of it. A change morphs when the length
-  and every cell's width stay the same (`5` ↔ `-`, `.` ↔ `,`); otherwise the line is rebuilt without animation
+- Cells: digits, `-`, the symbols and spaces at the start or end have one width; `:` `.` `,` half of it; `/` 0.7
+  of it. A space between characters (`123 34.99`, `1 000`) takes half the room of a digit (gaps included).
+  A change morphs when the length and every cell's width stay the same (`5` ↔ `-`, `.` ↔ `,`); otherwise the line is rebuilt without animation
   (`5` ↔ `:`). Pad counters with spaces to keep them morphing: `counter.to(String(count).padStart(3, ' '))`.
 - Digits sit on the text baseline, and every cell has the same width, so clocks don't jiggle.
 
@@ -199,7 +200,17 @@ timer.destroy();
 
 - The format is chosen once, from the time left at the start: `mm:ss` (under an hour), `hh:mm:ss` (under a day),
   `d:hh:mm:ss` (days) — so the line never changes width while it counts. Choose it yourself with
-  `format: 'mm:ss' | 'hh:mm:ss' | 'd:hh:mm:ss'`.
+  `format: 'ss' | 'mm:ss' | 'hh:mm:ss' | 'd:hh:mm:ss'` (`'ss'` = seconds only; it is never picked by itself).
+- A two-factor code (TOTP) that changes every 30 seconds: count to the end of the current window, then to the next.
+
+  ```ts
+  const windowEnd = () => new Date((Math.floor(Date.now() / 30_000) + 1) * 30_000);
+  const codeTimer = countdown(element, windowEnd(), {
+    set: digitsRound,
+    format: 'ss',                                // 30, 29, … 01, 00
+    onEnd: () => codeTimer.to(windowEnd()),      // the next window
+  });
+  ```
 - A moment keeps its moment through a pause: after `resume()` it shows the real time left.
 - Takes every `text()` option (`size`, `cellWidth`, `spacing`, style, `duration` / `easing` of the digit morphs).
 
