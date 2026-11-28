@@ -11,7 +11,7 @@ export { text } from './text.ts';
 
 export type { Clip, ClipChangeOptions, ClipChanges, ClipOptions, ClipOutline, Length } from './clip/options.ts';
 export type { Easing } from './engine.ts';
-export type { Face, FaceChangeOptions, FaceOptions } from './face/face.ts';
+export type { Face, FaceChangeOptions, FaceOptions, FaceReactionOptions } from './face/face.ts';
 export type { Icon, IconChangeOptions, IconOptions } from './icon.ts';
 export type { EasingName, MorphOptions, MorphResult } from './morph.ts';
 export type { FaceExpression } from './face/expressions.ts';

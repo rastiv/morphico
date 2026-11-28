@@ -10,13 +10,13 @@ const interpolatePoints = (from: Point[], to: Point[], progress: number): Point[
 export const interpolateFace = (from: FacePieces, to: FacePieces, progress: number): FacePieces =>
   Object.fromEntries(PIECE_NAMES.map((name) => [name, interpolatePoints(from[name], to[name], progress)])) as FacePieces;
 
-const boxCentre = (points: Point[]): Point => {
+export const boxCentre = (points: Point[]): Point => {
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
 };
 
-const boxHalfSize = (points: Point[]): Point => {
+export const boxHalfSize = (points: Point[]): Point => {
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   return [(Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2];

@@ -1,6 +1,6 @@
 // Layer 4: a face that morphs between feelings. 7 soft filled pieces (pieces.ts) — brows, eyes and mouth in the CSS
 // color, the pupils in their own color and clipped to the eyes. Blinking (blinking.ts) and looking (looking.ts) run on
-// top of any expression, and so do reactions (reactions.ts: a nod, a shake).
+// top of any expression, and so do reactions (reactions.ts: a nod, a shake; wink.ts: a wink).
 import { animate, easings } from '../engine.ts';
 import type { Easing } from '../engine.ts';
 import { DEFAULT_DURATION, prefersReducedMotion } from '../morph.ts';
@@ -12,6 +12,7 @@ import { faceExpressionNames, faceExpressionPieces } from './expressions.ts';
 import type { FaceExpression } from './expressions.ts';
 import { createGaze } from './looking.ts';
 import { createReactions, posedFace } from './reactions.ts';
+import { SQUEEZED_WINK_EXPRESSIONS } from './wink.ts';
 import type { FaceReaction } from './reactions.ts';
 import { facePaths } from './paths.ts';
 import type { FacePieces } from './pieces.ts';
@@ -29,6 +30,12 @@ export interface FaceOptions extends MorphOptions {
 export interface FaceChangeOptions extends MorphOptions {
   /** Called when the morph ends, with the same result the promise resolves to. */
   onEnd?: (result: MorphResult) => void;
+}
+
+export interface FaceReactionOptions {
+  /** How long the reaction takes in ms (default: its own — nod 950, shake 900, a wink 1000); every part of it stretches
+   * along, e.g. a slow, teasing wink stays shut longer. */
+  duration?: number;
 }
 
 export interface Face {
@@ -49,16 +56,21 @@ export interface Face {
   /** The pupils go back to where the expression has them. */
   look(): void;
   /**
-   * A short movement of the whole face on top of the expression: `'nod'` (yes, approval) or `'shake'` (no,
-   * disapproval). The promise resolves when it ends; none with reduced motion.
+   * A short movement of the whole face on top of the expression: `'nod'` (yes, approval), `'shake'` (no,
+   * disapproval), `'wink-left'` or `'wink-right'` (one eye closes, as seen; none when that eye is shut already). The
+   * promise resolves when it ends; none with reduced motion.
    */
-  react(reaction: FaceReaction): Promise<void>;
+  react(reaction: FaceReaction, options?: FaceReactionOptions): Promise<void>;
   /** Stops everything and removes the face from the page. */
   destroy(): void;
 }
 
 /** Expressions whose eyes are already shut: blinking does nothing. */
 const EYES_SHUT: readonly FaceExpression[] = ['asleep', 'laughing'];
+
+/** Whether `reaction` is a wink with an eye that `state` already has shut (the wink expressions are named like it). */
+const winksShutEye = (reaction: FaceReaction, state: FaceExpression): boolean =>
+  (reaction === 'wink-left' || reaction === 'wink-right') && (EYES_SHUT.includes(state) || state === reaction);
 
 let faceCount = 0;
 
@@ -90,7 +102,7 @@ export const face = (element: Element, init: FaceExpression, options: FaceOption
 
   const render = (): void => {
     const pose = reactions.pose;
-    const posed = pose ? posedFace(shownPieces, pose, expressions) : shownPieces;
+    const posed = pose ? posedFace(shownPieces, pose, expressions, squeezedWink) : shownPieces;
     const paths = facePaths(blinked(lookingAt(posed, gaze.direction, gaze.weight), blinking.openness * (pose?.openness ?? 1)));
     featuresPath.setAttribute('d', paths.features);
     eyesPath.setAttribute('d', paths.eyes);
@@ -103,9 +115,11 @@ export const face = (element: Element, init: FaceExpression, options: FaceOption
       facePieces.removeAttribute('transform');
     }
   };
-  const blinking = createBlinking({ blinksByItself, eyesOpen: () => !EYES_SHUT.includes(state), onChange: render });
+  const blinking = createBlinking({ blinksByItself, eyesOpen: () => !EYES_SHUT.includes(state) && !reactions.pose?.wink, onChange: render });
   const gaze = createGaze(svg, render);
   const reactions = createReactions(render);
+  // how the eye shuts in a wink is chosen when it starts (a morph during it doesn't switch the shape halfway)
+  let squeezedWink = false;
   const updateLabel = () => svg.setAttribute('aria-label', state);
   render();
   updateLabel();
@@ -159,7 +173,11 @@ export const face = (element: Element, init: FaceExpression, options: FaceOption
     },
     blink: () => blinking.blink(),
     look: (target?: number | Element, y?: number) => gaze.look(target, y),
-    react: (reaction) => reactions.react(reaction),
+    react(reaction, { duration } = {}) {
+      if (winksShutEye(reaction, state)) return Promise.resolve();
+      squeezedWink = SQUEEZED_WINK_EXPRESSIONS.includes(state);
+      return reactions.react(reaction, duration);
+    },
     destroy() {
       gaze.stop();
       reactions.stop();

@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Versions follow [Semant
 patch = nicer transitions and fixes, minor = new icon sets or options (and small corrections to a drawing, named
 here), major = API changes or an icon redrawn into a clearly different look.
 
+## Unreleased
+
+- `face()`: two new reactions, `react('wink-left')` and `react('wink-right')` — one eye (as seen) closes into the
+  arc of the wink expressions, on top of any expression: the brow on that side drops, the other eye narrows a little,
+  the mouth corner on that side lifts (a round "o" mouth shrinks a little instead) and the head tilts towards the
+  winking eye. The expression keeps its mood: on a smile the wink is playful, on an angry face it is more of a
+  twitch — tense and weary expressions (`angry`, `irritated`, `disgusted`, `scornful`, `tired`, `bored`) squeeze the
+  eye shut instead of closing it into the happy arc. Nothing happens when that eye is shut already (`asleep`,
+  `laughing`, or the same wink expression). The `wink-left` / `wink-right` expressions stay.
+- `face()`: `react(reaction, { duration })` — how long a reaction takes in ms (a quick wink or a slow, teasing
+  one; a slow nod). Without it every reaction keeps its own length.
+
 ## 1.6.0
 
 - Digit sets: ten new characters, drawn in each set's style — `_` `|` `#` `*` `=` `(` `)` `[` `]` `°` (`(12)`, `#4`,
