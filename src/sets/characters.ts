@@ -10,7 +10,7 @@
 // `symbolPairLayouts`.
 import { defaultBreakpoints } from '../geometry/stroke-layout.ts';
 import { line } from '../geometry/strokes.ts';
-import { symbolPairLayouts, symbolStrokes } from './symbols.ts';
+import { barAcross, symbolPairLayouts, symbolStrokes } from './symbols.ts';
 import type { SymbolStyle } from './symbols.ts';
 import type { IconSet, PairLayout, Stroke, TextLayout } from '../types.ts';
 
@@ -18,8 +18,10 @@ type PairLayouts = Record<string, Record<string, PairLayout>>;
 
 const DIGITS = [...'0123456789'];
 
-/** Half the length of a dot's line, relative to the stroke width: round ends make it a dot 1.1 × the stroke wide. */
+/** Half the length of a dot's line, relative to the stroke width: round ends make it a dot 1.1 × its line wide. */
 const DOT_HALF_LENGTH = 0.05;
+/** `.` `,` `:` are drawn with a line this many times the digits' (a dot as thin as the digits' line is hard to see). */
+const DOT_STROKE_SCALE = 1.8;
 
 /** The layouts of a piece plus more pairs (merged per state). */
 const withMorePairs = (layouts: PairLayouts, morePairs: PairLayouts): PairLayouts => {
@@ -32,10 +34,11 @@ const withMorePairs = (layouts: PairLayouts, morePairs: PairLayouts): PairLayout
 export const withTextCharacters = (iconSet: IconSet & { textLayout: TextLayout }, symbolStyle: SymbolStyle): IconSet => {
   const { baselineY, colonDotsY } = iconSet.textLayout;
   const dotHalfLength = iconSet.strokeWidth * DOT_HALF_LENGTH;
-  const dotY = baselineY; // dot centre on the line the digits stand on
+  // the thicker dot's bottom on the digits' bottom
+  const dotY = baselineY - (iconSet.strokeWidth * (DOT_STROKE_SCALE - 1)) / 2;
   const dot = (y: number) => line(12 - dotHalfLength, y, 12 + dotHalfLength, y);
   const characters = {
-    '-': [line(9.5, 12, 14.5, 12)],
+    '-': [barAcross(symbolStyle)],
     '/': [line(9.5, baselineY, 14.5, 24 - baselineY)],
     '.': [dot(dotY)],
     ',': [line(12.3, dotY, 11, baselineY + 2.2)], // from the dot down to the left
@@ -70,6 +73,7 @@ export const withTextCharacters = (iconSet: IconSet & { textLayout: TextLayout }
   return {
     ...iconSet,
     strokes,
+    strokeScales: { '.': DOT_STROKE_SCALE, ',': DOT_STROKE_SCALE, ':': DOT_STROKE_SCALE },
     alternativeStrokes: { ...iconSet.alternativeStrokes, ...drawings.firstPieceTracings },
     pairLayouts: withMorePairs(pairLayouts, withTracingBreakpoints(symbolPairLayouts[0], drawings.firstPieceTracings)),
     morePieces: [secondPiece, thirdPiece],

@@ -100,7 +100,7 @@ export const text = (element: Element, init: string, options: TextOptions): Text
       verticalAlign: scaled(inkBottom - CELL_TOP - CELL_HEIGHT), // digit bottom on the text baseline
       marginLeft: index ? `var(--morphico-spacing, ${scaled(cellSpacing)})` : '0',
     });
-    const morphingPath = createMorphingPath(svg.appendChild(createStrokedElement('path', style)), iconSet, character);
+    const morphingPath = createMorphingPath(svg.appendChild(createStrokedElement('path', style)), iconSet, character, strokeWidth);
     return { svg, morphingPath, width };
   };
 

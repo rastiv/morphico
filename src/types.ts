@@ -127,6 +127,11 @@ export interface IconSet extends PieceSet {
   morePieces?: PieceSet[];
   /** `spins[fromState][toState]`: degrees to rotate around the icon center while morphing. */
   spins: Record<string, Record<string, number>>;
+  /**
+   * States drawn with a thicker line: the stroke width times this (the dots of `.` `,` `:` in digit sets). A morph to
+   * or from them thickens or thins the line gradually.
+   */
+  strokeScales?: Record<string, number>;
   /** Only sets that `text()` can use (digits). */
   textLayout?: TextLayout;
   /** Sets built from rounded corners: the same set with every corner radius times `roundness` (0 = sharp, 1 = own). */

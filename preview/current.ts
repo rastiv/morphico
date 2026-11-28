@@ -46,6 +46,14 @@ export const setsOfTab = (someTab: Tab) => SET_NAMES.filter((name) => Boolean(ic
 export const statesOf = (someSet: IconSet): string[] => (someSet.textLayout ? DIGIT_SET_STATES : Object.keys(someSet.strokes));
 /** Stroke width as a CSS length (px) keeps its width on screen; a number scales with the icon. */
 export const hasFixedWidth = () => typeof current.style.strokeWidth === 'string';
+/** How much thicker a state's line is (the dots of `.` `,` `:`; IconSet.strokeScales). */
+export const strokeScaleOf = (state: string): number => current.iconSet.strokeScales?.[state] ?? 1;
+/** CSS `stroke-width` for a line `scale` times the chosen one ('' = the chosen one, from the attribute). */
+export const scaledStrokeWidth = (scale: number): string => {
+  if (scale === 1) return '';
+  const width = current.style.strokeWidth ?? current.iconSet.strokeWidth;
+  return typeof width === 'string' ? `calc(${width} * ${+scale.toFixed(4)})` : `${+(width * scale).toFixed(4)}px`; // px = grid units
+};
 // applied to every path (vector-effect is not inherited)
 export const svgStyleAttributes = () => ({
   'stroke-width': String(current.style.strokeWidth ?? current.iconSet.strokeWidth),

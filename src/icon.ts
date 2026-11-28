@@ -50,7 +50,7 @@ export const icon = (element: Element, init: string, options: IconOptions): Icon
   svg.style.height = size;
   svg.style.overflow = 'visible'; // sharp tips (roundness 0, miter joins) may reach past the 24 × 24 box
   const pathElement = svg.appendChild(createStrokedElement('path', style));
-  const morphingPath = createMorphingPath(pathElement, iconSet, checkedState(iconSet, firstState));
+  const morphingPath = createMorphingPath(pathElement, iconSet, checkedState(iconSet, firstState), strokeWidth);
   const updateLabel = () => svg.setAttribute('aria-label', morphingPath.state.trim());
   updateLabel();
   element.appendChild(svg);

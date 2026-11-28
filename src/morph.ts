@@ -60,15 +60,35 @@ export interface MorphingPath {
   stop(): void;
 }
 
-export const createMorphingPath = (pathElement: SVGPathElement, iconSet: IconSet, initialState: string): MorphingPath => {
+/**
+ * A morphing <path>. `strokeWidth` = the width the svg draws with (grid units or a CSS length); only needed for sets
+ * whose states change the line width (`strokeScales`).
+ */
+export const createMorphingPath = (
+  pathElement: SVGPathElement, iconSet: IconSet, initialState: string, strokeWidth: number | string = iconSet.strokeWidth,
+): MorphingPath => {
   const shapes = shapesOf(iconSet);
   const pieceLength = pieceLengthOf(iconSet);
+  const { strokeScales } = iconSet;
+  const strokeScaleOf = (shownState: string): number => strokeScales?.[shownState] ?? 1;
   let state = initialState;
   let currentPath: PathNumbers | null = null; // null while empty
   let currentOpacity = 0;
+  let currentStrokeScale = 1;
   let running: { stopAnimation: () => void; resolvers: ((result: MorphResult) => void)[] } | null = null;
 
-  const render = (path: PathNumbers | null, opacity: number): void => {
+  /** A line width other than the svg's: set on the path (1 = inherit the svg's again). */
+  const renderStrokeScale = (strokeScale: number): void => {
+    if (!strokeScales || strokeScale === currentStrokeScale) return;
+    currentStrokeScale = strokeScale;
+    const scale = +strokeScale.toFixed(4);
+    if (typeof strokeWidth === 'string') pathElement.style.strokeWidth = scale === 1 ? '' : `calc(${strokeWidth} * ${scale})`;
+    else if (scale === 1) pathElement.removeAttribute('stroke-width');
+    else pathElement.setAttribute('stroke-width', String(+(strokeWidth * scale).toFixed(4)));
+  };
+
+  const render = (path: PathNumbers | null, opacity: number, strokeScale = currentStrokeScale): void => {
+    renderStrokeScale(strokeScale);
     currentPath = path;
     currentOpacity = path ? clampToUnit(opacity) : 0;
     if (path) pathElement.setAttribute('d', toPathData(path, pieceLength));
@@ -86,7 +106,7 @@ export const createMorphingPath = (pathElement: SVGPathElement, iconSet: IconSet
     for (const resolve of resolvers) resolve({ state, interrupted });
   };
 
-  render(state === EMPTY_STATE ? null : shapes[state], 1);
+  render(state === EMPTY_STATE ? null : shapes[state], 1, strokeScaleOf(state));
 
   return {
     get state() { return state; },
@@ -110,8 +130,11 @@ export const createMorphingPath = (pathElement: SVGPathElement, iconSet: IconSet
         : previousState === EMPTY_STATE ? null : shapeForPair(iconSet, shapes, previousState, nextState);
       const startOpacity = currentOpacity;
       const endOpacity = target ? 1 : 0;
+      // into or out of the empty state the line keeps the width of the shape that is there
+      const endStrokeScale = target ? strokeScaleOf(nextState) : currentStrokeScale;
+      const startStrokeScale = start ? currentStrokeScale : endStrokeScale;
       if ((!start && !target) || duration <= 0 || prefersReducedMotion()) {
-        render(target, endOpacity);
+        render(target, endOpacity, endStrokeScale);
         return Promise.resolve({ state, interrupted: false });
       }
       const from = start ?? scaleAroundCenter(target!, EMPTY_SCALE);
@@ -128,10 +151,11 @@ export const createMorphingPath = (pathElement: SVGPathElement, iconSet: IconSet
           if (progress < 1) {
             const easedProgress = ease(progress);
             const frame = withDrawnPieces(blend(from, to, easedProgress, spin), from, to, easedProgress, pieceLength, drawn);
-            render(frame, startOpacity + (endOpacity - startOpacity) * easedProgress);
+            render(frame, startOpacity + (endOpacity - startOpacity) * easedProgress,
+              startStrokeScale + (endStrokeScale - startStrokeScale) * easedProgress);
             return true;
           }
-          render(target, endOpacity);
+          render(target, endOpacity, endStrokeScale);
           finish(false);
           return false;
         });

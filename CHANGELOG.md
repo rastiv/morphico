@@ -8,6 +8,9 @@ here), major = API changes or an icon redrawn into a clearly different look.
 
 - `text()`: a space between characters takes half the room of a digit (`123 34.99`, `1 000`); spaces at the start or end
   still pad by a whole digit, so counters padded with `padStart` keep morphing.
+- Digit sets: `.` `,` `:` are drawn with a line 1.8 × as thick, so the dots are easy to see (a morph to or from
+  them changes the width gradually); `+` and `-` are longer (0.55 of the digits' height, never wider than the
+  digits — they were 5 grid units in every set).
 - `countdown()`: new format `'ss'` — seconds only, e.g. the 30-second window of a two-factor code (TOTP). Only when
   chosen; `'auto'` picks as before.
 
