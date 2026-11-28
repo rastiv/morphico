@@ -2,21 +2,10 @@
 // images: drawn from each set's own box (where its digits stand) and corner style, so they match the digits — round
 // sets (round, slim, handwritten) get elliptical bowls like their 0, 3 and 8; boxy sets (square, condensed) rounded
 // corners with the set's radius. Every symbol is at most three pieces: one continuous line each (see characters.ts).
-import { cubic, line, roundedPolyline } from '../geometry/strokes.ts';
-import type { PairLayout, Point, Stroke } from '../types.ts';
-
-/** Where a set's digits stand (middle of the line) and how its corners look. */
-export interface SymbolStyle {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-  /** `'round'` = elliptical bowls; a number = rounded corners with that radius. */
-  corners: 'round' | number;
-}
-
-/** The pieces of one symbol: piece 1, and the optional pieces 2 and 3 (left out = a copy of piece 1, invisible). */
-export type SymbolPieces = [Stroke[], Stroke[]?, Stroke[]?];
+import { line, roundedPolyline } from '../geometry/strokes.ts';
+import { barHalfLength, ellipticArc, symbolRing } from './symbol-shapes.ts';
+import type { SymbolPieces, SymbolStyle } from './symbol-shapes.ts';
+import type { PairLayout, Stroke } from '../types.ts';
 
 /** The symbols of a set, plus alternative tracings (the same look drawn in another order) used by some pairs. */
 export interface SymbolDrawings {
@@ -62,52 +51,6 @@ export const symbolPairLayouts: [PairLayouts, PairLayouts, PairLayouts] = [
   },
 ];
 
-const DEGREE = Math.PI / 180;
-
-/**
- * Part of an ellipse as cubics of at most 90° each. Angles in degrees (0 = right, 90 = down: y points down);
- * `endAngle > startAngle` runs clockwise on screen. Each cubic matches the ellipse at both ends (an exact circle's
- * quarter handles, stretched).
- */
-const ellipticArc = (centerX: number, centerY: number, radiusX: number, radiusY: number, startAngle: number, endAngle: number): Stroke[] => {
-  const count = Math.max(1, Math.ceil(Math.abs(endAngle - startAngle) / 90 - 1e-9));
-  const step = (endAngle - startAngle) / count;
-  const handle = (4 / 3) * Math.tan((step * DEGREE) / 4);
-  const pointAt = (angle: number): Point => [centerX + radiusX * Math.cos(angle * DEGREE), centerY + radiusY * Math.sin(angle * DEGREE)];
-  const directionAt = (angle: number): Point => [-radiusX * Math.sin(angle * DEGREE), radiusY * Math.cos(angle * DEGREE)];
-  return Array.from({ length: count }, (_, index) => {
-    const from = startAngle + step * index;
-    const to = from + step;
-    const [startX, startY] = pointAt(from);
-    const [endX, endY] = pointAt(to);
-    const [startDirectionX, startDirectionY] = directionAt(from);
-    const [endDirectionX, endDirectionY] = directionAt(to);
-    return cubic(
-      startX, startY,
-      startX + handle * startDirectionX, startY + handle * startDirectionY,
-      endX - handle * endDirectionX, endY - handle * endDirectionY,
-      endX, endY,
-    );
-  });
-};
-
-/** A small closed loop (the rings of `%`): a circle, or a rounded box for boxy sets — clockwise from the top. */
-const ring = (style: SymbolStyle, centerX: number, centerY: number, radius: number): Stroke[] => {
-  if (style.corners === 'round') return ellipticArc(centerX, centerY, radius, radius, -90, 270);
-  const corner = Math.min(style.corners, radius);
-  const [left, right, top, bottom] = [centerX - radius, centerX + radius, centerY - radius, centerY + radius];
-  return roundedPolyline(
-    [[centerX, top], [right, top], [right, bottom], [left, bottom], [left, top], [centerX, top]],
-    [0, corner, corner, corner, corner, 0],
-  );
-};
-
-/** Length of the bars of `+` and `-`: this share of the digits' height, but never wider than the digits. */
-const BAR_SHARE = 0.55;
-
-const barHalfLength = ({ left, right, top, bottom }: SymbolStyle): number =>
-  Math.min((bottom - top) * BAR_SHARE, right - left) / 2;
-
 /** The horizontal bar of `+`, which is also the `-` (so `-` ↔ `+` only stands one bar up). */
 export const barAcross = (style: SymbolStyle): Stroke => {
   const middleY = (style.top + style.bottom) / 2;
@@ -134,8 +77,8 @@ export const symbolStrokes = (style: SymbolStyle): SymbolDrawings => {
   const ringRadius = Math.min(width * 0.2, height * 0.13);
   const percent: SymbolPieces = [
     [line(left + width * 0.08, bottom, right - width * 0.08, top)],
-    ring(style, left + ringRadius, top + ringRadius + height * 0.04, ringRadius),
-    ring(style, right - ringRadius, bottom - ringRadius - height * 0.04, ringRadius),
+    symbolRing(style, left + ringRadius, top + ringRadius + height * 0.04, ringRadius),
+    symbolRing(style, right - ringRadius, bottom - ringRadius - height * 0.04, ringRadius),
   ];
 
   // $ : an S as tall as the digits, the bar through it a little longer
