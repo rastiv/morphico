@@ -273,6 +273,8 @@ robot.look(emailInput);                       // the pupils turn towards an elem
 robot.look(event.clientX, event.clientY);     // …or a point on the page (viewport coordinates)
 robot.look();                                 // back to where the expression has them
 robot.react('nod');                           // a nod (yes, approval) — or 'shake' (no, disapproval)
+robot.react('wink-right');                    // a wink with one eye (as seen) — or 'wink-left'
+robot.react('wink-left', { duration: 1800 }); // any reaction, slower or faster (ms)
 robot.destroy();                              // removes the face, stops blinking
 ```
 

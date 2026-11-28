@@ -412,6 +412,8 @@
       <button class="play" id="face-blink">Blink</button>
       <button class="play" id="face-nod">Nod (yes)</button>
       <button class="play" id="face-shake">Shake (no)</button>
+      <button class="play" id="face-wink-left">Wink left</button>
+      <button class="play" id="face-wink-right">Wink right</button>
       <button class="play" id="face-play">▶ Play through all</button>
     </div>
     <div class="face-buttons" id="face-buttons" role="group" aria-label="Expression"></div>
@@ -424,6 +426,10 @@
         <label for="face-duration">Duration</label>
         <input id="face-duration" type="range" min="150" max="2000" step="50" value="500">
         <output id="face-duration-output">500 ms</output>
+
+        <label for="face-reaction-duration">Reactions</label>
+        <input id="face-reaction-duration" type="range" min="0" max="2500" step="50" value="0">
+        <output id="face-reaction-duration-output">own</output>
 
         <label for="face-easing">Easing</label>
         <select id="face-easing">

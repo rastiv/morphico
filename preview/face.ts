@@ -21,9 +21,13 @@ const expressionButtons = byId<HTMLDivElement>('face-buttons');
 const blinkButton = byId<HTMLButtonElement>('face-blink');
 const nodButton = byId<HTMLButtonElement>('face-nod');
 const shakeButton = byId<HTMLButtonElement>('face-shake');
+const winkLeftButton = byId<HTMLButtonElement>('face-wink-left');
+const winkRightButton = byId<HTMLButtonElement>('face-wink-right');
 const playButton = byId<HTMLButtonElement>('face-play');
 const durationInput = byId<HTMLInputElement>('face-duration');
 const durationOutput = byId<HTMLOutputElement>('face-duration-output');
+const reactionDurationInput = byId<HTMLInputElement>('face-reaction-duration');
+const reactionDurationOutput = byId<HTMLOutputElement>('face-reaction-duration-output');
 const easingSelect = byId<HTMLSelectElement>('face-easing');
 const autoBlinkCheckbox = byId<HTMLInputElement>('face-auto-blink');
 const featuresColorInput = byId<HTMLInputElement>('face-features-color');
@@ -44,6 +48,10 @@ const createRobot = (state: FaceExpression): void => {
 
 const morphOptions = () => ({ duration: Number(durationInput.value), easing: easingSelect.value as EasingName });
 
+/** react() options: the slider at 0 = each reaction's own length. */
+const reactionOptions = () => (Number(reactionDurationInput.value) > 0 ? { duration: Number(reactionDurationInput.value) } : {});
+const reactionOptionsCode = (): string => (Number(reactionDurationInput.value) > 0 ? `, { duration: ${reactionDurationInput.value} }` : '');
+
 const showCode = (): void => {
   const { duration, easing } = morphOptions();
   codeOutput.textContent = [
@@ -54,7 +62,8 @@ const showCode = (): void => {
     `// brows, eyes and mouth: the element's CSS color (${featuresColorInput.value})`,
     `robot.to('${expression}', { duration: ${duration}, easing: '${easing}' });`,
     `robot.blink();`,
-    `robot.react('nod');   // yes · robot.react('shake'): no`,
+    `robot.react('nod'${reactionOptionsCode()});   // yes · 'shake': no`,
+    `robot.react('wink-right'${reactionOptionsCode()});   // or 'wink-left' (as seen)`,
     ...(followCheckbox.checked ? [
       `document.addEventListener('pointermove', (event) => {`,
       `  robot.look(event.clientX, event.clientY);`,
@@ -124,8 +133,10 @@ expressionButtons.replaceChildren(...faceExpressionNames.map((name) => {
 }));
 
 blinkButton.onclick = () => { void robot.blink(); };
-nodButton.onclick = () => { void robot.react('nod'); };
-shakeButton.onclick = () => { void robot.react('shake'); };
+nodButton.onclick = () => { void robot.react('nod', reactionOptions()); };
+shakeButton.onclick = () => { void robot.react('shake', reactionOptions()); };
+winkLeftButton.onclick = () => { void robot.react('wink-left', reactionOptions()); };
+winkRightButton.onclick = () => { void robot.react('wink-right', reactionOptions()); };
 
 let playing = false;
 playButton.onclick = async () => {
@@ -145,6 +156,10 @@ playButton.onclick = async () => {
 
 durationInput.oninput = () => {
   durationOutput.textContent = `${durationInput.value} ms`;
+  showCode();
+};
+reactionDurationInput.oninput = () => {
+  reactionDurationOutput.textContent = Number(reactionDurationInput.value) > 0 ? `${reactionDurationInput.value} ms` : 'own';
   showCode();
 };
 easingSelect.onchange = showCode;
