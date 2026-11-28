@@ -209,6 +209,7 @@ Within a set every state's path is `M x y` + **exactly `segmentCount` cubic segm
 - Trusted Publisher on npmjs.com: GitHub Actions, `rastiv/morphico`, `publish.yml`, "Allow npm publish" ticked (direct publish, no staging approval). Nothing to renew (no stored secret; validated connections don't expire). It breaks only if the repo is renamed/moved or `publish.yml` is renamed → then update the Trusted Publisher on npmjs.com to match.
 - **How to release:** bump `version` in package.json (`npm version X.Y.Z --no-git-tag-version`), add a CHANGELOG entry, commit + push, wait for CI, then `git tag -a vX.Y.Z -m ...` + `git push origin vX.Y.Z`. npm can take ~2 min after the Publish workflow succeeds before the version shows up (0.1.0 did) — wait, don't debug. jsDelivr may cache a "not found" if checked before publish → `https://purge.jsdelivr.net/npm/morphico@X.Y.Z/<file>`.
 - The user is new to CI/CD and npm security: go one step at a time, explain before acting.
+- **1.7.0 released 2026-11-28** (face(): react('wink-left') / react('wink-right') — squeezed eye on tense and weary faces, round mouths shrink; react(reaction, { duration })).
 - **1.6.0 released 2026-11-28** (digit sets: ten new marks `_ | # * = ( ) [ ] °`, thicker dots, longer + and -; text(): half-width separating spaces, no cut-off ink at the line's ends; countdown(): 'ss' format).
 - **1.5.0 released 2026-11-26** (face(): react('nod') / react('shake')).
 - **1.4.0 released 2026-11-26** (clip(): six new shapes — arrow, cross, zap, flame, crown, gem; sharp heart top at roundness 0).

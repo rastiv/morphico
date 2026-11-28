@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 patch = nicer transitions and fixes, minor = new icon sets or options (and small corrections to a drawing, named
 here), major = API changes or an icon redrawn into a clearly different look.
 
-## Unreleased
+## 1.7.0
 
 - `face()`: two new reactions, `react('wink-left')` and `react('wink-right')` — one eye (as seen) closes into the
   arc of the wink expressions, on top of any expression: the brow on that side drops, the other eye narrows a little,
