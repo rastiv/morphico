@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 patch = nicer transitions and fixes, minor = new icon sets or options (and small corrections to a drawing, named
 here), major = API changes or an icon redrawn into a clearly different look.
 
-## Unreleased
+## 1.6.0
 
 - Digit sets: ten new characters, drawn in each set's style — `_` `|` `#` `*` `=` `(` `)` `[` `]` `°` (`(12)`, `#4`,
   `2+2=4`, `23°`). In `text()`, `_` `#` `*` `=` are as wide as a digit and morph with digits (pressed onto their lines,
