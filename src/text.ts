@@ -1,15 +1,18 @@
 // Layer 2: a line of characters (clock, counter, date) in narrow cells; changed digits morph.
 // Every character reuses the 24×24 icon drawing; only the viewBox is narrowed to its cell.
 import { createMorphingPath, EMPTY_STATE, hasState } from './morph.ts';
+import { horizontalReachesOf } from './text-ink.ts';
 import type { MorphingPath, MorphOptions, MorphResult } from './morph.ts';
 import { checkedIconSet, checkedInit } from './roundness.ts';
 import { createIconSvg, createStrokedElement } from './svg.ts';
 import type { StyleOptions } from './svg.ts';
 import type { IconSet } from './types.ts';
 
-/** Characters `text()` can show: digits, space, `-` `:` `.` `,` `/`, `+` `%` `$` `€` `£` — all of them morph. Anything
- * else is removed. */
-const UNSUPPORTED_CHARACTERS = /[^0-9 :.,\/+%$€£-]/g;
+/** Characters `text()` can show: digits, space, `-` `:` `.` `,` `/`, `+` `%` `$` `€` `£`, `_` `|` `#` `*` `=` `(` `)`
+ * `[` `]` `°` — all of them morph. Anything else is removed. */
+const UNSUPPORTED_CHARACTERS = /[^0-9 :.,\/+%$€£_|#*=()\[\]°-]/g;
+/** Characters in a cell half as wide as a digit's. */
+const HALF_WIDTH_CHARACTERS = ':.,|()[]°';
 
 /** Vertical part of the 24×24 grid shown in a cell: y 3…21 holds every digit including its stroke. */
 const CELL_TOP = 3;
@@ -34,10 +37,11 @@ export interface TextChangeOptions extends MorphOptions {
 export interface Text {
   /**
    * Morphs to `value`. Unsupported characters are removed first. If the length and every cell's width stay the same,
-   * the changed characters morph; otherwise the line is rebuilt without animation. Cells: digits, symbols, `-` and
-   * spaces at the start or end are one width; `:` `.` `,` half of it; `/` 0.7 of it; a space between characters
-   * (`'1 000'`) takes half a digit's room with the gaps — so `5` ↔ `-` or `.` ↔ `,` morph, `5` ↔ `:` rebuilds. Pad with spaces (e.g.
-   * `String(count).padStart(3, ' ')`) to keep counters morphing.
+   * the changed characters morph; otherwise the line is rebuilt without animation. Cells: digits, `-`, `+` `%` `$`
+   * `€` `£` `_` `#` `*` `=` and spaces at the start or end are one width; `:` `.` `,` `|` `(` `)` `[` `]` `°` half of
+   * it; `/` 0.7 of it; a space between characters (`'1 000'`) takes half a digit's room with the gaps — so `5` ↔ `-`
+   * or `.` ↔ `(` morph, `5` ↔ `:` rebuilds. Pad with spaces (e.g. `String(count).padStart(3, ' ')`) to keep counters
+   * morphing.
    */
   to(value: string, options?: TextChangeOptions): Promise<MorphResult>;
   /** Stops all morphs and removes the line from the page. */
@@ -74,6 +78,11 @@ export const text = (element: Element, init: string, options: TextOptions): Text
   let cells: Cell[] = [];
   let value = '';
 
+  /** Cell width of a character that is not a space. */
+  const cellWidthOf = (character: string): number => {
+    if (character === '/') return digitCellWidth * 0.7;
+    return HALF_WIDTH_CHARACTERS.includes(character) ? digitCellWidth / 2 : digitCellWidth;
+  };
   // a space between characters takes half a digit's room: its cell plus one gap = half of a digit cell plus one gap
   const separatingSpaceWidth = Math.max(0, (digitCellWidth - cellSpacing) / 2);
   /** Cell widths of a line: a space pads (a digit's width) at the start or end, and separates (half the room) between characters. */
@@ -82,13 +91,18 @@ export const text = (element: Element, init: string, options: TextOptions): Text
     const contentStart = joined.length - joined.trimStart().length;
     const contentEnd = joined.trimEnd().length;
     return characters.map((character, index) => {
-      if (character === '/') return digitCellWidth * 0.7;
-      if (character === EMPTY_STATE) return index >= contentStart && index < contentEnd ? separatingSpaceWidth : digitCellWidth;
-      return ':.,'.includes(character) ? digitCellWidth / 2 : digitCellWidth;
+      if (character !== EMPTY_STATE) return cellWidthOf(character);
+      return index >= contentStart && index < contentEnd ? separatingSpaceWidth : digitCellWidth;
     });
   };
   /** CSS length: `units` grid units at the line's size. */
   const scaled = (units: number) => `calc(${size} * ${formatNumber(units / CELL_HEIGHT)})`;
+
+  // the line's box holds the ink of its first and last character too (see text-ink.ts)
+  const inkOverhang = Math.max(0, ...Object.entries(horizontalReachesOf(iconSet))
+    .filter(([state]) => state !== EMPTY_STATE)
+    .map(([state, reach]) => reach + (unitWidth * (iconSet.strokeScales?.[state] ?? 1)) / 2 - cellWidthOf(state) / 2));
+  if (inkOverhang > 0) line.style.paddingInline = scaled(inkOverhang);
 
   const createCell = (character: string, index: number, width: number): Cell => {
     const svg = createIconSvg(iconSet, `${formatNumber(12 - width / 2)} ${CELL_TOP} ${formatNumber(width)} ${CELL_HEIGHT}`, style);

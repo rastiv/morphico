@@ -168,10 +168,11 @@ const price = text(document.querySelector('#price'), '€49.99', { set: digitsRo
 price.to('€39.99');        // a promotion: 4 → 3 morphs, the rest stays
 ```
 
-- Supported characters: digits `0`–`9`, space, `-` `:` `.` `,` `/`, and `+` `%` `$` `€` `£` (prices and discounts:
-  `€39.99`, `-20%`) — all of them morph. **Any other character is removed** (with the regex `/[^0-9 :.,\/+%$€£-]/g`): `'12:09 AM'` shows `12:09 `.
-- Cells: digits, `-`, the symbols and spaces at the start or end have one width; `:` `.` `,` half of it; `/` 0.7
-  of it. A space between characters (`123 34.99`, `1 000`) takes half the room of a digit (gaps included).
+- Supported characters: digits `0`–`9`, space, `-` `:` `.` `,` `/`, `+` `%` `$` `€` `£` (prices and discounts:
+  `€39.99`, `-20%`), and `_` `|` `#` `*` `=` `(` `)` `[` `]` `°` (`(12)`, `#4`, `2+2=4`, `23°`) — all of them morph.
+  **Any other character is removed** (with the regex `/[^0-9 :.,\/+%$€£_|#*=()\[\]°-]/g`): `'12:09 AM'` shows `12:09 `.
+- Cells: digits, `-`, `+` `%` `$` `€` `£` `_` `#` `*` `=` and spaces at the start or end have one width; `:` `.` `,`
+  `|` `(` `)` `[` `]` `°` half of it; `/` 0.7 of it. A space between characters (`123 34.99`, `1 000`) takes half the room of a digit (gaps included).
   A change morphs when the length and every cell's width stay the same (`5` ↔ `-`, `.` ↔ `,`); otherwise the line is rebuilt without animation
   (`5` ↔ `:`). Pad counters with spaces to keep them morphing: `counter.to(String(count).padStart(3, ' '))`.
 - Digits sit on the text baseline, and every cell has the same width, so clocks don't jiggle.

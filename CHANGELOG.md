@@ -6,6 +6,12 @@ here), major = API changes or an icon redrawn into a clearly different look.
 
 ## Unreleased
 
+- Digit sets: ten new characters, drawn in each set's style — `_` `|` `#` `*` `=` `(` `)` `[` `]` `°` (`(12)`, `#4`,
+  `2+2=4`, `23°`). In `text()`, `_` `#` `*` `=` are as wide as a digit and morph with digits (pressed onto their lines,
+  like `-`); `|` `(` `)` `[` `]` `°` are half as wide and morph with `.` `,` `:` and each other.
+- `text()`: the line is padded at both ends by as much as a character's ink can stick out of its cell, so the first
+  and last character are no longer cut off inside a container with `overflow: hidden` (e.g. the condensed set, whose
+  digits are as wide as their cell plus their line).
 - `text()`: a space between characters takes half the room of a digit (`123 34.99`, `1 000`); spaces at the start or end
   still pad by a whole digit, so counters padded with `padStart` keep morphing.
 - Digit sets: `.` `,` `:` are drawn with a line 1.8 × as thick, so the dots are easy to see (a morph to or from

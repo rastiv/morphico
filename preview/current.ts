@@ -17,7 +17,7 @@ export interface StyleChoices extends StyleOptions {
 export const SET_NAMES = Object.keys(iconSets) as IconSetName[];
 export const DEFAULT_SETS: Record<SetTab, IconSetName> = { digits: 'round', icons: 'media' };
 /** Buttons of a digit set: the digits, then the other characters text() shows (space = empty). */
-const DIGIT_SET_STATES = [...'0123456789-:.,/+%$€£ '];
+const DIGIT_SET_STATES = [...'0123456789-:.,/+%$€£_|#*=()[]° '];
 export const EMPTY = ' ';
 
 const readStyleChoices = (): StyleChoices => {
