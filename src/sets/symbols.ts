@@ -102,6 +102,18 @@ const ring = (style: SymbolStyle, centerX: number, centerY: number, radius: numb
   );
 };
 
+/** Length of the bars of `+` and `-`: this share of the digits' height, but never wider than the digits. */
+const BAR_SHARE = 0.55;
+
+const barHalfLength = ({ left, right, top, bottom }: SymbolStyle): number =>
+  Math.min((bottom - top) * BAR_SHARE, right - left) / 2;
+
+/** The horizontal bar of `+`, which is also the `-` (so `-` ↔ `+` only stands one bar up). */
+export const barAcross = (style: SymbolStyle): Stroke => {
+  const middleY = (style.top + style.bottom) / 2;
+  return line(12 - barHalfLength(style), middleY, 12 + barHalfLength(style), middleY);
+};
+
 /** `+` `%` `$` `€` `£` drawn in a set's style. */
 export const symbolStrokes = (style: SymbolStyle): SymbolDrawings => {
   const { left, right, top, bottom } = style;
@@ -114,8 +126,8 @@ export const symbolStrokes = (style: SymbolStyle): SymbolDrawings => {
   const cornerFor = (boxWidth: number, boxHeight: number) => Math.min(round ? 0 : (style.corners as number), boxWidth / 2, boxHeight / 2);
 
   // + : the same bar as `-` (so `-` ↔ `+` only stands one bar up), crossed by an upright one of the same length
-  const plusAcross = line(9.5, 12, 14.5, 12);
-  const plusUpright = line(12, 9.5, 12, 14.5);
+  const plusAcross = barAcross(style);
+  const plusUpright = line(12, middleY - barHalfLength(style), 12, middleY + barHalfLength(style));
   const plus: SymbolPieces = [[plusAcross], [plusUpright]];
 
   // % : slash from the bottom left to the top right, a ring at the top left and one at the bottom right
