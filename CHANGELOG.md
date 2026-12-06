@@ -9,6 +9,8 @@ here), major = API changes or an icon redrawn into a clearly different look.
 - `face()`: `pupilColor: 'transparent'` cuts the pupils out of the eyes instead of painting them, so whatever is
   behind the face shows through — one setting for any background and for light and dark themes (a color is an SVG
   attribute and can't follow a CSS variable). Follows looking, blinking and reactions like painted pupils.
+- `menu` icon set: a fourth state, `forward` (→, Lucide "arrow-right"). From `menu` and `close` it morphs like
+  `back`, mirrored; `back` ↔ `forward` flips the arrowhead across the shaft.
 
 ## 1.7.0
 

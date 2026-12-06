@@ -122,7 +122,7 @@ Icon sets (based on [Lucide](https://lucide.dev)):
 | Import from `morphico/sets/…` | States |
 | --- | --- |
 | `media` → `iconsMedia` | `play`, `pause`, `stop` |
-| `menu` → `iconsMenu` | `menu` (☰), `close` (✕), `back` (←) |
+| `menu` → `iconsMenu` | `menu` (☰), `close` (✕), `back` (←), `forward` (→) |
 | `checkbox` → `iconsCheckbox` | `unchecked` (☐), `checked` (☑), `checked-big` (✓ breaking out of the box) |
 | `radio` → `iconsRadio` | `unchecked` (○), `checked` (✓ in a circle), `checked-big` (✓ breaking out of the circle) |
 | `folder` → `iconsFolder` | `closed`, `open` |
