@@ -1,14 +1,15 @@
 // Face tab of the preview page: the library's face() on one element. The expression buttons show small pictures of
 // every expression (drawn straight from src/face/); the controls call to() / blink(), and options that face() only
-// takes when it's created (pupil color, blinking by itself) rebuild it. The Look panel makes the pupils follow the
-// pointer (look()) and, optionally, the expression change with the pointer's direction. The Code panel shows the matching
-// calls.
+// takes when it's created (pupil color, blinking by itself) rebuild it. The Look panel lives in face-looking.ts, the
+// stage's background swatches (transparent pupils) in face-backgrounds.ts. The Code panel shows the matching calls.
 import { face } from '../src/face/face.ts';
 import type { Face } from '../src/face/face.ts';
 import type { EasingName } from '../src/morph.ts';
 import { faceExpressionNames, faceExpressionPieces } from '../src/face/expressions.ts';
 import { facePaths } from '../src/face/paths.ts';
 import type { FaceExpression } from '../src/face/expressions.ts';
+import { createFaceStageBackgrounds } from './face-backgrounds.ts';
+import { setUpFaceLooking } from './face-looking.ts';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const FIRST_EXPRESSION: FaceExpression = 'normal';
@@ -32,9 +33,11 @@ const easingSelect = byId<HTMLSelectElement>('face-easing');
 const autoBlinkCheckbox = byId<HTMLInputElement>('face-auto-blink');
 const featuresColorInput = byId<HTMLInputElement>('face-features-color');
 const pupilsColorInput = byId<HTMLInputElement>('face-pupils-color');
+const transparentPupilsCheckbox = byId<HTMLInputElement>('face-pupils-transparent');
 const followCheckbox = byId<HTMLInputElement>('face-follow');
 const byDirectionCheckbox = byId<HTMLInputElement>('face-by-direction');
 const codeOutput = byId<HTMLPreElement>('face-code');
+const stageBackgrounds = createFaceStageBackgrounds(faceTarget.parentElement as HTMLElement, byId<HTMLDivElement>('face-backgrounds'));
 
 // ---- the face ----
 
@@ -42,8 +45,10 @@ let robot: Face;
 /** The expression shown: face() doesn't report it, the page keeps track (as an app would). */
 let expression: FaceExpression = FIRST_EXPRESSION;
 
+const pupilColor = (): string => (transparentPupilsCheckbox.checked ? 'transparent' : pupilsColorInput.value);
+
 const createRobot = (state: FaceExpression): void => {
-  robot = face(faceTarget, state, { pupilColor: pupilsColorInput.value, blink: autoBlinkCheckbox.checked });
+  robot = face(faceTarget, state, { pupilColor: pupilColor(), blink: autoBlinkCheckbox.checked });
 };
 
 const morphOptions = () => ({ duration: Number(durationInput.value), easing: easingSelect.value as EasingName });
@@ -56,7 +61,7 @@ const showCode = (): void => {
   const { duration, easing } = morphOptions();
   codeOutput.textContent = [
     `const robot = face(element, '${FIRST_EXPRESSION}', {`,
-    `  pupilColor: '${pupilsColorInput.value}',`,
+    `  pupilColor: '${pupilColor()}',`,
     `  blink: ${autoBlinkCheckbox.checked},`,
     `});`,
     `// brows, eyes and mouth: the element's CSS color (${featuresColorInput.value})`,
@@ -167,52 +172,29 @@ autoBlinkCheckbox.onchange = rebuildRobot;
 
 const applyColors = (): void => {
   faceView.style.setProperty('--face-features', featuresColorInput.value);
-  faceView.style.setProperty('--face-pupils', pupilsColorInput.value);
+  // the small pictures on the buttons only paint: transparent pupils take the buttons' background
+  faceView.style.setProperty('--face-pupils', transparentPupilsCheckbox.checked ? 'var(--panel)' : pupilsColorInput.value);
+  pupilsColorInput.disabled = transparentPupilsCheckbox.checked;
+  stageBackgrounds.setShown(transparentPupilsCheckbox.checked);
 };
 featuresColorInput.oninput = () => {
   applyColors();
   showCode();
 };
-pupilsColorInput.oninput = () => {
+pupilsColorInput.oninput = transparentPupilsCheckbox.onchange = () => {
   applyColors();
   rebuildRobot();
 };
 
-// ---- looking (look() follows the pointer; optionally the expression follows its direction) ----
-
-/** One expression per 30° around the face, from the top, clockwise. */
-const EXPRESSIONS_AROUND: readonly FaceExpression[] = [
-  'normal', 'tired', 'angry', 'surprised', 'smiling', 'sad',
-  'curious', 'suspicious', 'wonder', 'worried', 'excited', 'bored',
-];
-let shownSector = -1;
-
-document.addEventListener('pointermove', (event) => {
-  if (faceView.hidden || !followCheckbox.checked) return;
-  robot.look(event.clientX, event.clientY);
-  if (!byDirectionCheckbox.checked) return;
-  const faceBox = faceTarget.getBoundingClientRect();
-  const offsetX = event.clientX - (faceBox.left + faceBox.width / 2);
-  const offsetY = event.clientY - (faceBox.top + faceBox.height / 2);
-  // close to the middle the direction jumps around: keep the expression
-  if (Math.hypot(offsetX, offsetY) < faceBox.width / 4) return;
-  const angleFromTop = (Math.atan2(offsetX, -offsetY) * 180 / Math.PI + 360) % 360;
-  const sector = Math.floor(angleFromTop / 30);
-  if (sector === shownSector) return;
-  shownSector = sector;
-  void morphTo(EXPRESSIONS_AROUND[sector]);
+setUpFaceLooking({
+  faceView,
+  faceTarget,
+  followCheckbox,
+  byDirectionCheckbox,
+  currentFace: () => robot,
+  morphTo,
+  onChange: showCode,
 });
-
-followCheckbox.onchange = () => {
-  byDirectionCheckbox.disabled = !followCheckbox.checked;
-  if (!followCheckbox.checked) robot.look();
-  showCode();
-};
-byDirectionCheckbox.onchange = () => {
-  shownSector = -1;
-  showCode();
-};
-byDirectionCheckbox.disabled = true;
 
 applyColors();
 createRobot(FIRST_EXPRESSION);

@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Versions follow [Semant
 patch = nicer transitions and fixes, minor = new icon sets or options (and small corrections to a drawing, named
 here), major = API changes or an icon redrawn into a clearly different look.
 
+## Unreleased
+
+- `face()`: `pupilColor: 'transparent'` cuts the pupils out of the eyes instead of painting them, so whatever is
+  behind the face shows through — one setting for any background and for light and dark themes (a color is an SVG
+  attribute and can't follow a CSS variable). Follows looking, blinking and reactions like painted pupils.
+- `menu` icon set: a fourth state, `forward` (→, Lucide "arrow-right"). From `menu` and `close` it morphs like
+  `back`, mirrored; `back` ↔ `forward` flips the arrowhead across the shaft.
+- `clip()`: a new shape, `key` (Lucide "key-round", without the dot in its bow). 31 shapes now.
+
 ## 1.7.0
 
 - `face()`: two new reactions, `react('wink-left')` and `react('wink-right')` — one eye (as seen) closes into the

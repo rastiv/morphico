@@ -127,6 +127,25 @@
   .face-buttons svg { width: 44px; height: 44px; }
   .face-actions { display: flex; gap: 8px; }
   .face-colors { grid-template-columns: 88px auto; }
+  .face-pupils-choice { display: flex; gap: 14px; align-items: center; }
+  .face-colors input[type=color]:disabled { opacity: 0.35; cursor: default; }
+  /* stage backgrounds (with transparent pupils): what shows through the pupils */
+  .face-stage { position: relative; }
+  .face-backgrounds { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; }
+  .face-backgrounds button { width: 22px; height: 22px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 6px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+  .face-backgrounds button:hover { border-color: rgba(255, 255, 255, 0.7); }
+  .face-backgrounds button.active { border-color: #fff; }
+  [data-background="default"] { background: var(--panel); }
+  [data-background="sunset"] { background: linear-gradient(160deg, #ffb35c 0%, #ff4e88 55%, #7b3fe4 100%); }
+  [data-background="ocean"] { background: linear-gradient(160deg, #3be8b0 0%, #1e9bd7 50%, #23266b 100%); }
+  [data-background="candy"] {
+    background:
+      radial-gradient(circle at 22% 28%, #ffd23f 0 14%, transparent 34%),
+      radial-gradient(circle at 78% 24%, #3bceac 0 12%, transparent 32%),
+      radial-gradient(circle at 70% 78%, #ff5a5f 0 15%, transparent 36%),
+      radial-gradient(circle at 26% 80%, #7aa2ff 0 12%, transparent 32%),
+      #24203f;
+  }
   .face-colors input[type=color] { width: 44px; height: 26px; padding: 0; border: 1px solid var(--faint); border-radius: 6px; background: var(--panel); cursor: pointer; }
 </style>
 </head>
@@ -407,6 +426,12 @@
   <main class="workspace">
     <div class="face-stage">
       <div id="face-target"></div>
+      <div class="face-backgrounds" id="face-backgrounds" hidden>
+        <button data-background="default" title="Default" aria-label="Default background"></button>
+        <button data-background="sunset" title="Sunset" aria-label="Sunset background"></button>
+        <button data-background="ocean" title="Ocean" aria-label="Ocean background"></button>
+        <button data-background="candy" title="Candy" aria-label="Candy background"></button>
+      </div>
     </div>
     <div class="face-actions">
       <button class="play" id="face-blink">Blink</button>
@@ -459,9 +484,12 @@
         <label for="face-features-color">Features</label>
         <input id="face-features-color" type="color" value="#8b8e8e">
         <label for="face-pupils-color">Pupils</label>
-        <input id="face-pupils-color" type="color" value="#ffffff">
+        <span class="face-pupils-choice">
+          <input id="face-pupils-color" type="color" value="#ffffff">
+          <label class="check"><input id="face-pupils-transparent" type="checkbox"> Transparent</label>
+        </span>
       </div>
-      <p class="hint">Brows, eyes and mouth take the element's CSS <code>color</code>; the pupils the <code>pupilColor</code> option (white by default). Any background behind the face is the element's own.</p>
+      <p class="hint">Brows, eyes and mouth take the element's CSS <code>color</code>; the pupils the <code>pupilColor</code> option (white by default). <code>'transparent'</code> cuts the pupils out of the eyes: whatever is behind the face shows through, on any background and in either theme — try the swatches on the stage. Any background behind the face is the element's own.</p>
     </section>
 
     <section class="panel">

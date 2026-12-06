@@ -1,11 +1,12 @@
 // clip()'s third batch of shapes (2026-11-26): arrow (Lucide "arrow-big-up" — rotation turns it any way), cross, zap,
-// flame, and the outlines only of crown (without its base line) and gem (without its facets).
+// flame, and the outlines only of crown (without its base line) and gem (without its facets); key (2026-12-06, Lucide
+// "key-round" without the dot in its bow).
 // From Lucide 1.61.0 (ISC, see LICENSE-lucide), imported by `node tools/import-lucide.ts <name>`, in Lucide
 // coordinates; shapes.ts makes the clip states from them.
 import { arc, cubic, line } from '../geometry/strokes.ts';
 import type { Stroke } from '../types.ts';
 
-export const extraShapeNames = ['arrow', 'cross', 'zap', 'flame', 'crown', 'gem'] as const;
+export const extraShapeNames = ['arrow', 'cross', 'zap', 'flame', 'crown', 'gem', 'key'] as const;
 type ExtraShape = typeof extraShapeNames[number];
 
 export const extraShapeOutlines: Record<ExtraShape, Stroke[]> = {
@@ -101,5 +102,23 @@ export const extraShapeOutlines: Record<ExtraShape, Stroke[]> = {
     line(2.4, 7.8, 5.398, 3.803),
     arc(7.0002, 5, 2, -143.2375, -90.007),
     line(7, 3, 17, 3),
+  ],
+  key: [
+    arc(4, 18.8284, 2, -134.9913, -179.9878),
+    line(2, 18.828, 2, 21),
+    arc(3, 21, 1, 180, 90),
+    line(3, 22, 6, 22),
+    arc(6, 21, 1, 90, 0),
+    line(7, 21, 7, 20),
+    arc(8, 20, 1, 180, 270),
+    line(8, 19, 9, 19),
+    arc(9, 18, 1, 90, 0),
+    line(10, 18, 10, 17),
+    arc(11, 17, 1, 180, 270),
+    line(11, 16, 11.172, 16),
+    arc(11.1716, 14, 2, 89.9878, 44.9913),
+    line(12.586, 15.414, 13.4, 14.6),
+    arc(15.5382, 8.4618, 6.5, 109.2056, -199.2056),
+    line(9.4, 10.6, 2.586, 17.414),
   ],
 };

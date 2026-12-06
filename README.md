@@ -122,7 +122,7 @@ Icon sets (based on [Lucide](https://lucide.dev)):
 | Import from `morphico/sets/…` | States |
 | --- | --- |
 | `media` → `iconsMedia` | `play`, `pause`, `stop` |
-| `menu` → `iconsMenu` | `menu` (☰), `close` (✕), `back` (←) |
+| `menu` → `iconsMenu` | `menu` (☰), `close` (✕), `back` (←), `forward` (→) |
 | `checkbox` → `iconsCheckbox` | `unchecked` (☐), `checked` (☑), `checked-big` (✓ breaking out of the box) |
 | `radio` → `iconsRadio` | `unchecked` (○), `checked` (✓ in a circle), `checked-big` (✓ breaking out of the circle) |
 | `folder` → `iconsFolder` | `closed`, `open` |
@@ -234,7 +234,7 @@ photo.destroy();                                          // the element is whol
 Shapes (based on [Lucide](https://lucide.dev)): `circle`, `ellipse`, `heart`, `sparkle`, `astroid`, `bookmark`,
 `shield`, `moon`, `tag`, `square`, `badge`, `triangle`, `droplet`, `pentagon`, `hexagon`, `octagon`, `squircle`,
 `star`, `rectangle-horizontal`, `message-circle`, `message-square`, `cloud`, `puzzle`, `club`, `arrow`, `cross`, `zap`,
-`flame`, `crown`, `gem`. A diamond is the `square` turned 45°, a portrait rectangle
+`flame`, `crown`, `gem`, `key`. A diamond is the `square` turned 45°, a portrait rectangle
 `rectangle-horizontal` turned 90°, an arrow pointing anywhere `arrow` turned (`rotation`). The names are also exported as
 `clipShapeNames` (type `ClipShape`: editors suggest them and TypeScript catches typos).
 
@@ -295,7 +295,7 @@ morphs into any other. `wink-left` / `wink-right` = the eye that closes, as seen
 
 | Option | Default | |
 | --- | --- | --- |
-| `pupilColor` | `'white'` | Colour of the pupils. Brows, eyes and mouth take the CSS `color` |
+| `pupilColor` | `'white'` | Colour of the pupils. Brows, eyes and mouth take the CSS `color`. `'transparent'` cuts the pupils out of the eyes, so the background shows through (fits any background and both themes) |
 | `blink` | `true` | Blink by itself every few seconds |
 | `size` | `'100%'` | CSS width and height of the face (by default it fills the element) |
 | `duration`, `easing` | `300`, `'easeInOutCubic'` | As for icons; also per `to()` call |

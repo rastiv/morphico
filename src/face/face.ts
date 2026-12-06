@@ -1,13 +1,13 @@
 // Layer 4: a face that morphs between feelings. 7 soft filled pieces (pieces.ts) — brows, eyes and mouth in the CSS
-// color, the pupils in their own color and clipped to the eyes. Blinking (blinking.ts) and looking (looking.ts) run on
+// color, the pupils in their own color and clipped to the eyes (face-svg.ts). Blinking (blinking.ts) and looking (looking.ts) run on
 // top of any expression, and so do reactions (reactions.ts: a nod, a shake; wink.ts: a wink).
 import { animate, easings } from '../engine.ts';
 import type { Easing } from '../engine.ts';
 import { DEFAULT_DURATION, prefersReducedMotion } from '../morph.ts';
 import type { MorphOptions, MorphResult } from '../morph.ts';
 import { checkedInit } from '../roundness.ts';
-import { createSvgElement } from '../svg.ts';
 import { createBlinking } from './blinking.ts';
+import { createFaceSvg } from './face-svg.ts';
 import { faceExpressionNames, faceExpressionPieces } from './expressions.ts';
 import type { FaceExpression } from './expressions.ts';
 import { createGaze } from './looking.ts';
@@ -19,7 +19,10 @@ import type { FacePieces } from './pieces.ts';
 import { blinked, interpolateFace, lookingAt } from './transforms.ts';
 
 export interface FaceOptions extends MorphOptions {
-  /** Color of the pupils (default `'white'`). Brows, eyes and mouth take the CSS `color`. */
+  /**
+   * Color of the pupils (default `'white'`). Brows, eyes and mouth take the CSS `color`. `'transparent'` cuts the pupils
+   * out of the eyes, so whatever is behind the face shows through (any background, either theme).
+   */
   pupilColor?: string;
   /** Blink by itself every few seconds (default `true`). Off when the user prefers reduced motion. */
   blink?: boolean;
@@ -72,8 +75,6 @@ const EYES_SHUT: readonly FaceExpression[] = ['asleep', 'laughing'];
 const winksShutEye = (reaction: FaceReaction, state: FaceExpression): boolean =>
   (reaction === 'wink-left' || reaction === 'wink-right') && (EYES_SHUT.includes(state) || state === reaction);
 
-let faceCount = 0;
-
 const checkedExpression = (state: string): FaceExpression => {
   if (!(faceExpressionNames as readonly string[]).includes(state)) throw new Error(`morphico: face() has no expression "${state}"`);
   return state as FaceExpression;
@@ -88,25 +89,12 @@ export const face = (element: Element, init: FaceExpression, options: FaceOption
   let state = checkedExpression(checkedInit(init, 'face'));
   let shownPieces: FacePieces = expressions[state];
 
-  const clipId = `morphico-face-${++faceCount}`;
-  const svg = createSvgElement('svg', { viewBox: '0 0 24 24', fill: 'currentColor', role: 'img' });
-  svg.style.width = size;
-  svg.style.height = size;
-  svg.style.overflow = 'visible';
-  const clipPath = svg.appendChild(createSvgElement('clipPath', { id: clipId }));
-  const eyesPath = clipPath.appendChild(createSvgElement('path'));
-  // the whole face, squashed and tilted by reactions (the clip path follows: it is in the pupils' own coordinates)
-  const facePieces = svg.appendChild(createSvgElement('g'));
-  const featuresPath = facePieces.appendChild(createSvgElement('path'));
-  const pupilsPath = facePieces.appendChild(createSvgElement('path', { fill: pupilColor, 'clip-path': `url(#${clipId})` }));
+  const { svg, facePieces, draw } = createFaceSvg(size, pupilColor);
 
   const render = (): void => {
     const pose = reactions.pose;
     const posed = pose ? posedFace(shownPieces, pose, expressions, squeezedWink) : shownPieces;
-    const paths = facePaths(blinked(lookingAt(posed, gaze.direction, gaze.weight), blinking.openness * (pose?.openness ?? 1)));
-    featuresPath.setAttribute('d', paths.features);
-    eyesPath.setAttribute('d', paths.eyes);
-    pupilsPath.setAttribute('d', paths.pupils);
+    draw(facePaths(blinked(lookingAt(posed, gaze.direction, gaze.weight), blinking.openness * (pose?.openness ?? 1))));
     if (pose && (pose.tilt || pose.scaleX !== 1 || pose.scaleY !== 1)) {
       const number = (value: number) => value.toFixed(4);
       facePieces.setAttribute('transform',
