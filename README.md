@@ -295,7 +295,7 @@ morphs into any other. `wink-left` / `wink-right` = the eye that closes, as seen
 
 | Option | Default | |
 | --- | --- | --- |
-| `pupilColor` | `'white'` | Colour of the pupils. Brows, eyes and mouth take the CSS `color` |
+| `pupilColor` | `'white'` | Colour of the pupils. Brows, eyes and mouth take the CSS `color`. `'transparent'` cuts the pupils out of the eyes, so the background shows through (fits any background and both themes) |
 | `blink` | `true` | Blink by itself every few seconds |
 | `size` | `'100%'` | CSS width and height of the face (by default it fills the element) |
 | `duration`, `easing` | `300`, `'easeInOutCubic'` | As for icons; also per `to()` call |
